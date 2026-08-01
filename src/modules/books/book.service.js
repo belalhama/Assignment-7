@@ -57,3 +57,56 @@ export const updateBookByTitle = async (title, newYear) => {
     );
     return result;
 };
+
+export const findBookbyTitle = async (title) => {
+    const result = await DB.collection("books").find({ title: title }).toArray()
+    return result
+};
+
+export const findBookbyYearRange = async (from, to) => {
+    const result = await DB.collection("books").find({ year: { $gte: Number(from), $lte: Number(to) } }).toArray();
+    return result;
+}
+
+export const findBooksByGenre = async (genre) => {
+    const result = await DB.collection("books").find({ genres: genre }).toArray();
+    return result;
+};
+
+export const getBooksSortedWithSkipLimit = async () => {
+    const result = await DB.collection("books")
+        .find({})
+        .sort({ year: -1 })
+        .skip(2)
+        .limit(3)
+        .toArray();
+    return result;
+};
+
+export const findBooksByYearInteger = async () => {
+    const result = await DB.collection("books")
+        .find({ year: { $type: ["int", "long"] } })
+        .toArray();
+    return result;
+};
+
+export const findBooksExcludeGenres = async () => {
+    const result = await DB.collection("books")
+        .find({ genres: { $nin: ["Science Fiction", "Dystopian"] } })
+        .toArray();
+    return result;
+};
+
+export const deleteBooksBeforeYear = async (year) => {
+    const result = await DB.collection("books")
+        .deleteMany({ year: { $lt: Number(year) } });
+    return result;
+};
+
+export const aggregateBooks1 = async () => {
+    const result = await DB.collection("books").aggregate([
+        { $match: { year: { $gt: 2000 } } },
+        { $sort: { year: -1 } }
+    ]).toArray();
+    return result;
+};
